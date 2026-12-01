@@ -17,8 +17,8 @@
 //   5. He shakes up the cake batter and it bursts in his glove: SPLAT, pink
 //      batter on the lens. TOO STRONG.
 //   6. The logo on green rays, the three tubs, "Don't make him hungry."
-// Only his own two arms and gloves. Code-made sound: a trailer pulse and
-// heartbeat, shaker rattles, glugs, the crunch, a roar and braams, the slams,
+// Only his own two arms and gloves. Joe's song under it (bulkMusic,
+// sound-clips.js, 2026-11-30) with code-made effects on top: shaker rattles, glugs, the crunch, a roar and braams, the slams,
 // a drumroll, the splat, the sting. Like the Salkilld Bakery ad, if a special,
 // clash, lock or cutscene starts while it plays it pauses (off the jumbotron,
 // sound stopped, clock held) and finishes after. ngannou.bulkAd false in his
@@ -54,7 +54,7 @@ function bulkQueue() {
   queueJumboAd(IBK_SHOW, function () {
     if (over) { jumboAdLeft = 0; return; }
     IBK.show = IBK_SHOW; IBK.t = 0; IBK.cue = 0; IBK.paused = false;
-    ibkDuck(); ibkScoreFrom(0);
+    ibkDuck(); bulkMusicFrom(0);
   });
 }
 function ibkDuck() {
@@ -77,7 +77,7 @@ function tickBulkAd(dt) {
     if (typeof jumboAdLeft !== "undefined" && jumboAdLeft > 0) jumboAdLeft += dt;
     return;
   }
-  if (IBK.paused) { IBK.paused = false; ibkDuck(); ibkScoreFrom(IBK.t); }
+  if (IBK.paused) { IBK.paused = false; ibkDuck(); bulkMusicFrom(IBK.t); }
   IBK.show = Math.max(0, IBK.show - dt);
   IBK.t = IBK_SHOW - IBK.show;
   while (IBK.cue < IBK_CUES.length && IBK.t >= IBK_CUES[IBK.cue][1]) {
@@ -658,6 +658,29 @@ var IBK_SCORE = (function () {
   return n.sort(function (a, b) { return a[1] - b[1]; });
 })();
 function ibkScoreFrom(t) { playBulkCue("score", 0, t); }
+// Joe's song (bulkMusic, sound-clips.js, 2026-11-30) under the whole ad, from
+// where the ad's clock is to the end. Through IBK.out, so it stops with the
+// ad's sound when it pauses and picks back up in place after. The code-made
+// score above is only the fallback if the clip can't play.
+var IBK_MUSIC_GAIN = 0.85;
+function bulkMusicFrom(t) {
+  if (typeof withClip !== "function" || typeof SOUND_CLIPS === "undefined" || !SOUND_CLIPS.bulkMusic) { ibkScoreFrom(t); return; }
+  withClip("bulkMusic", function (buf) {
+    try {
+      if (IBK.show <= 0 || IBK.paused) return;
+      var ac = getAudioCtx(); if (!ac) return;
+      if (!IBK.out) { IBK.out = ac.createGain(); IBK.out.gain.value = 0.7; IBK.out.connect(ac.destination); }
+      var now = ac.currentTime + 0.02, left = IBK.show, at = IBK.t;
+      if (at >= buf.duration - 0.05) return;
+      var src = ac.createBufferSource(), g = ac.createGain();
+      src.buffer = buf;
+      g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(IBK_MUSIC_GAIN, now + 0.06);
+      g.gain.setValueAtTime(IBK_MUSIC_GAIN, now + Math.max(0.1, left - 0.4)); g.gain.exponentialRampToValueAtTime(0.0001, now + left);
+      src.connect(g); g.connect(IBK.out);
+      src.start(now, at); src.stop(now + left + 0.05);
+    } catch (e) { /* no audio */ }
+  });
+}
 
 function playBulkCue(name, len, from) {
   try {
