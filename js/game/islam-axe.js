@@ -484,6 +484,8 @@ function axeModeWant(b, o, dt, want) {
     }
   }
   if (tied && live && !dg.disarmed && res !== isOut) res = isOut; // no change mid grapple or clinch
+  if (b.islamRooAfter > 0) b.islamRooAfter -= dt;
+  if ((b.islamRoo || b.islamRooAfter > 0) && res !== isOut) res = isOut; // no change while he has Volk's kangaroo, or until 1s after he throws it (islam-specials.js; Joe 2026-12-01)
   if (live && !dg.disarmed && !(b.igbb && b.igbb.move !== "lunge") && ((res && !sw) || (!res && isOut))) axePushback(b, o); // (not when a special of his puts it away)
   return res;
 }

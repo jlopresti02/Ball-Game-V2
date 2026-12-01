@@ -67,6 +67,7 @@ function clearActions(b) {
   b.powerState = null; b.rageState = null; b.watcherState = null; b.invincible = false;
   b.flow = null; b.taunt = null; b.combo = null; b.checkAnim = null; b.checkStun = 0; b.knockFly = 0;
   b.mock = null; b.chAct = null;
+  b.elbowAnim = null; b.kneeAnim = null; // a half-thrown elbow or knee would freeze on him as extra arms through the move (Joe 2026-12-01)
 }
 
 // The corner the opponent gets thrown into: the one lying most in the

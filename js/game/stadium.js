@@ -619,6 +619,7 @@ function drawJumbotron(px) {
     jtText(String(b), sx + sw - 50, yy + 1, 30, "#ffffff", "right", shadeHex(balls[1].char.color || "#888888", 0.35));
   });
 
+  drawNgannouMeterJumbo(sx, sy, sw, jt.h - 28); // Ngannou's rage meter, part of the scoreboard so the screens below cover it (ngannou.js)
   drawHerbJumbo(sx, sy, sw, jt.h - 28); // Gane's special (herbdean.js)
   drawDiamondJumbo(sx, sy, sw, jt.h - 28); // Dustin turning into Diamond Guard (diamond.js)
   drawTruckeesJumbo(sx, sy, sw, jt.h - 28); // Gaethje's Truck-ee's ad (truckees-ad.js)
@@ -638,7 +639,7 @@ function drawJumbotron(px) {
   drawSamuraiSushiJumbo(sx, sy, sw, jt.h - 28); // Jiří Procházka's Samurai Sushi ad (samurai-sushi-ad.js)
   drawAmTrucksJumbo(sx, sy, sw, jt.h - 28); // Strickland & Chuck's American Discount Trucks ad (american-trucks-ad.js)
   drawSalkilldJumbo(sx, sy, sw, jt.h - 28); // Daniel Cormier's Salkilld Bakery ad (salkilld-ad.js)
-  drawNgannouJumbo(sx, sy, sw, jt.h - 28); // Ngannou's rage meter, Dana White, the punch-power reading (ngannou.js)
+  drawNgannouJumbo(sx, sy, sw, jt.h - 28); // Ngannou's Dana White, the punch-power reading (ngannou.js)
   drawBulkJumbo(sx, sy, sw, jt.h - 28); // Francis Ngannou's Incredible Bulk ad, over his rage meter (incredible-bulk-ad.js)
   drawBearWarnJumbo(sx, sy, sw, jt.h - 28); // WARNING: BEAR IN ARENA, over everything (bear-warning.js)
   drawConorJumbo(sx, sy, sw, jt.h - 28); // Conor McGregor's 13 SECONDS (conor.js)

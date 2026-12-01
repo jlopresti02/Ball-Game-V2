@@ -44,7 +44,7 @@ function tapeTauntKind(ch) {
   if (ch.id === "c-tony-ferguson") return "burrito";
   if (ch.id === "c-nate-diaz") return "stockton";
   if (ch.id === "c-khabib-nurmagomedov") return "sendloc";
-  return null;
+  return tape2Kind(ch); // Islam's cheesecake, DC's snack cake, Max's energy drink, Fedor's crown, Francis hulks out (tape-taunts-2.js)
 }
 function tapeSigLen(kind) {
   if (kind === "presser") return tapePresserLen();
@@ -341,7 +341,7 @@ var TAPE_KATANA_LEN = 1.5, TAPE_KATANA_DRAW = [0.2, 0.42], TAPE_KATANA_HOME = 1.
 var TAPE_BURRITO_LEN = 1.6, TAPE_BURRITO_BITES = [0.45, 0.78, 1.11];
 function tapeOwnLen(kind) {
   return kind === "fire" ? TAPE_FIRE_LEN : kind === "katana" ? TAPE_KATANA_LEN : kind === "burrito" ? TAPE_BURRITO_LEN :
-    kind === "stockton" ? TAPE_NATE_LEN : kind === "sendloc" ? TAPE_SL_LEN : 0;
+    kind === "stockton" ? TAPE_NATE_LEN : kind === "sendloc" ? TAPE_SL_LEN : tape2Len(kind); // (tape-taunts-2.js)
 }
 function tapeSmooth(u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
 
@@ -355,6 +355,7 @@ function tickTapeOwn(kind, st, i, snd) {
   } else if (kind === "burrito") {
     if (!snd["chew" + i] && st >= TAPE_BURRITO_BITES[0] - 0.05 && st < TAPE_BURRITO_LEN) { snd["chew" + i] = true; withClip("burritoEat", function () { playClip("burritoEat", 0.95); }); } // a sound effect, not a voice line
   } else if (kind === "stockton" || kind === "sendloc") tickTapeNateKhabib(kind, st, i, snd); // (below)
+  else tape2Tick(kind, st, i, snd); // (tape-taunts-2.js)
 }
 
 // Van: how far his gloves are lit (0..1).

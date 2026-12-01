@@ -409,6 +409,7 @@ function islDagestan(self, other, m, dt) {
     return true;
   }
   var v = m.van;
+  islDodgeVan(self, v, m, dt); // he steps out of the van's way (Joe 2026-12-01)
   if (m.phase === "van") {
     v.a = Math.min(1, v.a + dt / 0.18);
     v.x += v.dir * c.vanSpeed * dt;
@@ -653,6 +654,7 @@ function islamRooHeld(isl, dt) {
   if (s.t >= 1.3 || roo.x < -500 || roo.x > W + 500 || roo.y < -500 || roo.y > H + 500) {
     islamRooTwinkle = { x: roo.x, y: roo.y - roo.z - 72, t0: performance.now() / 1000 }; // a twinkle where it disappears
     vkRoo = null; isl.islamRoo = null;
+    isl.islamRooAfter = 1; // no change into the axe until 1s after the throw (axeModeWant, islam-axe.js; Joe 2026-12-01)
     floater(W / 2, H * 0.2, "OUT OF THE ARENA!", "crit");
     crowdReact(1);
     return false;
@@ -908,6 +910,22 @@ function drawDagGuy(x, y, r, i) {
 }
 
 function islVanScale(b) { return Math.max(0.62, b.r / 80); }
+// Islam gets out of the van's lane while it comes in, nabs them and drives
+// off: a quick shuffle up or down (whichever is nearer and still inside the
+// ring) until he's clear of its body (Joe 2026-12-01: it drove through him).
+function islDodgeVan(b, v, m, dt) {
+  if (!v || !b.alive || (m.phase !== "van" && m.phase !== "brake" && m.phase !== "nab" && m.phase !== "drive")) return;
+  var top = v.y - 165 * v.s - b.r, bot = v.y + 28 * v.s + b.r; // his centre has to be above top or below bot
+  if (b.y <= top || b.y >= bot) return;
+  if (m.dodge == null) {
+    var upOk = top >= b.r, downOk = bot <= H - b.r;
+    m.dodge = !downOk || (upOk && b.y - top < bot - b.y) ? -1 : 1;
+  }
+  var goal = m.dodge < 0 ? top - 2 : bot + 2, step = 900 * dt;
+  b.y = m.dodge < 0 ? Math.max(goal, b.y - step) : Math.min(goal, b.y + step);
+  b.y = Math.max(b.r, Math.min(H - b.r, b.y));
+  b.vx = 0; b.vy = 0;
+}
 // Keeps the van inside the ring and its bumper behind them.
 function islVanClamp(v, o) {
   var half = 160 * v.s, lim = o.x - v.dir * (o.r * 1.3 + 156 * v.s + 10); // art and gloves clear of the bumper
