@@ -23,6 +23,9 @@ var tapeTheme = null; // { src, gain } the theme playing
 
 // Real-world tape for the roster fighters (UFC listings). Anyone not here
 // (the base fighters, new custom ones) shows a dash on those rows.
+// Joe (2026-12-01): every roster fighter has every field filled. A new
+// fighter needs an entry here (from, ht, reach, and nick if their bio doesn't
+// open with a quoted nickname) plus a special, so no row shows a dash.
 var TAPE_FACTS = {
   "c-alex-pereira": { from: "BRAZIL", ht: "6'4\"", reach: "79\"" },
   "c-alexander-volkanovski": { from: "AUSTRALIA", ht: "5'6\"", reach: "71.5\"" },
@@ -40,7 +43,7 @@ var TAPE_FACTS = {
   "c-justin-gaethje": { from: "USA", ht: "5'11\"", reach: "70\"" },
   "c-khabib-nurmagomedov": { from: "RUSSIA", ht: "5'10\"", reach: "70\"" },
   "c-max-holloway": { from: "USA", ht: "5'11\"", reach: "69\"" },
-  "c-nate-diaz": { from: "USA", ht: "6'0\"", reach: "76\"" },
+  "c-nate-diaz": { from: "USA", ht: "6'0\"", reach: "76\"", nick: "209" }, // (no UFC nickname: his Stockton area code, Joe 2026-12-01: every field filled)
   "c-sean-omalley": { from: "USA", ht: "5'11\"", reach: "72\"" },
   "c-sean-strickland": { from: "USA", ht: "6'1\"", reach: "76\"", nick: "Tarzan" },
   "c-tony-ferguson": { from: "USA", ht: "5'11\"", reach: "76.5\"" },
@@ -50,7 +53,7 @@ var TAPE_FACTS = {
   "c-carlos-prates": { from: "BRAZIL", ht: "6'1\"", reach: "78\"" },
   "c-daniel-cormier": { from: "USA", ht: "5'11\"", reach: "72.5\"" },
   "c-fedor-emelianenko": { from: "RUSSIA", ht: "6'0\"", reach: "74\"" },
-  "c-islam-makhachev": { from: "RUSSIA", ht: "5'10\"", reach: "70.5\"" },
+  "c-islam-makhachev": { from: "RUSSIA", ht: "5'10\"", reach: "70.5\"", nick: "The Dagestani" }, // (no UFC nickname, Joe 2026-12-01: every field filled)
   "c-michael-bisping": { from: "ENGLAND", ht: "6'1\"", reach: "75.5\"" }
 };
 
@@ -378,6 +381,7 @@ function drawTapeFighter(ch, col, x, y, pr, t, tIn, side, sigAt, oppKind, oppSig
   if (oppSig >= 0) bob += tapeHitShake(oppKind, ost); // rocked by Nate's slaps or Khabib's strike (tape-taunts.js)
   var ink = "#0b0f12";
   if (kind === "saiyan") drawTapeSaiyanAura(x, y + bob, pr, sig); // (tape-taunts.js)
+  drawTape2Aura(kind, x, y + bob, pr, sig); // Francis's green glow (tape-taunts-2.js)
   // Ring
   ctx.shadowColor = shadeHex(col, 0.35); ctx.shadowBlur = 30;
   ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, pr, 0, Math.PI * 2); ctx.fill();
@@ -393,7 +397,7 @@ function drawTapeFighter(ch, col, x, y, pr, t, tIn, side, sigAt, oppKind, oppSig
   ctx.save();
   ctx.beginPath(); ctx.arc(x, y, pr - 3, 0, Math.PI * 2); ctx.clip();
   ctx.translate(x, y + bob); ctx.rotate(sway);
-  if (ch.look) drawFighterArt(ctx, 0, 0, pr - 12, kind === "saiyan" ? tapeSaiyanLook(ch, sig) : ch.look, ink, { layout: "contained", name: ch.name });
+  if (ch.look) drawFighterArt(ctx, 0, 0, pr - 12, kind === "saiyan" ? tapeSaiyanLook(ch, sig) : kind === "hulk" ? tapeHulkLook(ch, sig) : ch.look, ink, { layout: "contained", name: ch.name });
   else { ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "900 110px " + TAPE_IMPACT; ctx.fillText((ch.name || "?").charAt(0).toUpperCase(), 0, 4); }
   ctx.restore();
 
@@ -437,6 +441,7 @@ function drawTapeFighter(ch, col, x, y, pr, t, tIn, side, sigAt, oppKind, oppSig
       tapeStocktonGloves(g, x, pr, sig, side); // Nate's Stockton slaps (tape-taunts.js)
     } else if (kind === "sendloc") {
       tapeSendLocGloves(g, x, y + bob, pr, sig, side); // Khabib's call (tape-taunts.js)
+    } else if (tape2Gloves(kind, g, x, y + bob, pr, sig, side)) { // Islam, DC, Max, Fedor, Francis (tape-taunts-2.js)
     } else {
       // Both gloves punch together at the camera
       var tap = Math.max(0, Math.sin(Math.min(1, sig / 0.45) * Math.PI)) * back;
@@ -450,6 +455,7 @@ function drawTapeFighter(ch, col, x, y, pr, t, tIn, side, sigAt, oppKind, oppSig
   if (kind === "katana" && sig >= 0) drawTapeKatana(g, x, y + bob, pr, sig, side); // (tape-taunts.js)
   if (kind === "burrito" && sig >= 0) drawTapeBurrito(g, x, y + bob, pr, sig, side); // (tape-taunts.js)
   if (kind === "sendloc" && sig >= 0) drawTapeSendLocPhone(g, pr, sig, side); // Khabib's sat-phone, in his glove (tape-taunts.js)
+  drawTape2Behind(kind, g, gr, x, y + bob, pr, sig, side); // the cheesecake, the snack cake, the can (tape-taunts-2.js)
   // Draw the far glove first so the one coming at the camera is on top
   var order = g[0].s > g[1].s ? [1, 0] : [0, 1];
   order.forEach(function (j) { drawTapeGlove(ch, g[j], gr, side); });
@@ -481,6 +487,7 @@ function drawTapeFighter(ch, col, x, y, pr, t, tIn, side, sigAt, oppKind, oppSig
   if (kind === "burrito" && sig >= 0) drawTapeBurritoChomp(x, y + bob, pr, sig, side); // (tape-taunts.js)
   if (kind === "stockton" && sig >= 0) drawTapeNateFront(x, y + bob, pr, sig, side); // (tape-taunts.js)
   if (kind === "sendloc" && sig >= 0) drawTapeSendLocBubble(x, y + bob, pr, sig, side); // (tape-taunts.js)
+  drawTape2Front(kind, g, gr, x, y + bob, pr, sig, side, st); // CHOMP!, AHH!, Fedor's crown, RAGE! (tape-taunts-2.js)
   if (oppSig >= 0) drawTapeTauntReact(x, y + bob, pr, oppKind, ost); // stars from Nate's slaps, Khabib's strike landing (tape-taunts.js)
 }
 

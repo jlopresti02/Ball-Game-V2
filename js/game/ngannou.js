@@ -1043,6 +1043,14 @@ function drawDanaCageside(D) {
 // health, Dana's visit, the cracked screen, the punch-power reading, and the
 // uppercut flying up into the screen.
 function drawNgannouJumbo(x, y, w, h) {
+  if (ngDana) drawDanaJumbo(ngDana, x, y, w, h);
+  if (ngKoShow) drawNgKoReading(x, y, w, h);
+  if (ngFist) drawNgFistFlying(ngFist);
+}
+// The rage meter is part of the scoreboard: stadium.js draws it right after
+// the stats and before the ads and other screens, so anything that takes
+// over the jumbotron covers it (Joe 2026-12-01: it showed over the ads).
+function drawNgannouMeterJumbo(x, y, w, h) {
   balls.forEach(function (b, i) {
     var cfg = ngCfg(b);
     if (!cfg || !cfg.rage) return;
@@ -1057,9 +1065,6 @@ function drawNgannouJumbo(x, y, w, h) {
     ctx.textAlign = right ? "right" : "left"; ctx.textBaseline = "middle";
     ctx.fillText(full ? "RAGE!" : "RAGE", right ? mx - 8 : mx + mw + 8, my + 5);
   });
-  if (ngDana) drawDanaJumbo(ngDana, x, y, w, h);
-  if (ngKoShow) drawNgKoReading(x, y, w, h);
-  if (ngFist) drawNgFistFlying(ngFist);
 }
 
 function drawDanaJumbo(D, x, y, w, h) {
